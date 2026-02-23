@@ -51,6 +51,8 @@ Optional:
 - `--skip-existing` avoids writing into existing skill directories.
 - `--overwrite` replaces existing skill directories only after an interactive confirmation prompt.
 
+> **Note:** `--target` defaults to the current working directory when omitted. Run the script from the root of this repository, or always pass `--target` explicitly to avoid installing into the wrong location.
+
 Examples:
 
 ```bash
