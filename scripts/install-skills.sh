@@ -37,6 +37,25 @@ SCOPE="repo"
 DRY_RUN=0
 SKIP_EXISTING=0
 OVERWRITE=0
+COMPLETED=0
+BACKUP_DIR=""
+BACKUP_SCOPES=()
+
+_on_exit() {
+  if [[ ${COMPLETED} -eq 0 && -n "${BACKUP_DIR}" ]]; then
+    echo "" >&2
+    echo "WARNING: script exited before completing. Backup preserved at: ${BACKUP_DIR}" >&2
+    echo "Restore command(s):" >&2
+    for scope in "${BACKUP_SCOPES[@]}"; do
+      if [[ "${scope}" == "repo" ]]; then
+        echo "  cp -R \"${BACKUP_DIR}/repo/.\" \"${TARGET_ROOT}/\"" >&2
+      else
+        echo "  cp -R \"${BACKUP_DIR}/user/.\" \"${HOME}/\"" >&2
+      fi
+    done
+  fi
+}
+trap _on_exit EXIT
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -209,8 +228,6 @@ if [[ ${OVERWRITE} -eq 1 && ${#EXISTING_DESTINATIONS[@]} -gt 0 ]]; then
   fi
 fi
 
-BACKUP_DIR=""
-BACKUP_SCOPES=()  # Track which scopes we backed up (repo, user) for restore guidance
 if [[ ${OVERWRITE} -eq 1 && ${#EXISTING_DESTINATIONS[@]} -gt 0 ]]; then
   if [[ ${DRY_RUN} -eq 1 ]]; then
     echo "Would create backup directory with mktemp before overwrite."
@@ -268,6 +285,7 @@ for entry in "${TARGET_ENTRIES[@]}"; do
   done
 done
 
+COMPLETED=1
 echo "Done."
 if [[ -n "${BACKUP_DIR}" ]]; then
   echo "Restore command(s):"
